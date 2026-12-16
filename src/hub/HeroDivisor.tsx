@@ -21,7 +21,12 @@ import {
 const MEIO = 0.5;
 const ESCOLHE_CONCEPT = 0.9; // pousa quase inteira na Concept, com uma fresta da Urban
 const ESCOLHE_URBAN = 0.1;
-const LIMIAR = 0.22; // a partir daqui da borda, soltar escolhe o lado
+const LIMIAR = 0.35; // soltar entre isto e ENTRA mostra o lado escolhido, com texto e botão
+const ENTRA = 0.15; // soltar a menos disto da borda já abre a unidade
+const BORDA = 0.04; // encostar o arraste na borda abre na hora
+
+// navegadores com transição entre páginas (Chrome, Edge, Safari recentes)
+const passagemNativa = typeof window !== "undefined" && "onpagereveal" in window;
 
 const limitar = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mola = { type: "spring", stiffness: 140, damping: 22, mass: 0.9 } as const;
@@ -33,10 +38,12 @@ export default function HeroDivisor() {
   const inicial = Number(new URLSearchParams(window.location.search).get("p"));
   const fixo = inicial > 0 && inicial < 1;
   const p = useMotionValue(fixo ? inicial : MEIO);
-  const reduzir = useReducedMotion() || fixo;
+  const reduzir = !!useReducedMotion();
+  const semAbertura = reduzir || fixo;
   const hero = useRef<HTMLElement>(null);
   const arrastando = useRef(false);
   const [mexeu, setMexeu] = useState(fixo);
+  const [indo, setIndo] = useState<Lado>(null);
   const [lado, setLado] = useState<Lado>(fixo ? (inicial >= 0.75 ? "concept" : inicial <= 0.25 ? "urban" : null) : null);
 
   // camada da Concept recortada até a divisória
@@ -64,7 +71,7 @@ export default function HeroDivisor() {
 
   // abertura: a divisória balança uma vez para mostrar que mexe
   useEffect(() => {
-    if (reduzir) return;
+    if (semAbertura) return;
     const t = setTimeout(async () => {
       if (arrastando.current) return;
       await animate(p, 0.4, { duration: 0.55, ease: "easeInOut" });
@@ -74,12 +81,28 @@ export default function HeroDivisor() {
       animate(p, MEIO, mola);
     }, 900);
     return () => clearTimeout(t);
-  }, [p, reduzir]);
+  }, [p, semAbertura]);
 
   // entrar: a camada escolhida cobre a tela inteira e a página da unidade abre
   const entrar = async (unidade: "concept" | "urban") => {
+    if (indo) return;
+    arrastando.current = false;
     setMexeu(true);
-    await animate(p, unidade === "concept" ? 1 : 0, { duration: reduzir ? 0 : 0.7, ease: [0.65, 0, 0.35, 1] });
+    setIndo(unidade);
+    p.stop();
+    await animate(p, unidade === "concept" ? 1 : 0, { duration: reduzir ? 0 : 0.6, ease: [0.65, 0, 0.35, 1] });
+    if (passagemNativa && !reduzir) {
+      // a cadeira vira um elemento compartilhado: o navegador a leva até o lugar dela na página da unidade
+      const img = hero.current?.querySelector<HTMLElement>(`.camada--${unidade} .cadeira`);
+      if (img) img.style.setProperty("view-transition-name", "cadeira");
+      // o fundo da página passa a ser o da unidade, para não aparecer azul atrás da passagem
+      document.documentElement.style.background = unidade === "concept" ? "#f2f2f2" : "#232a84";
+      try {
+        sessionStorage.setItem("dmens-passagem", unidade);
+      } catch {
+        /* sem sessionStorage a página abre com a entrada normal */
+      }
+    } else if (!reduzir) await new Promise((r) => setTimeout(r, 120));
     window.location.href = unidade === "concept" ? "/concept" : "/urban";
   };
 
@@ -90,18 +113,21 @@ export default function HeroDivisor() {
 
   const soltar = () => {
     const v = p.get();
+    if (v >= 1 - ENTRA) return entrar("concept");
+    if (v <= ENTRA) return entrar("urban");
     irPara(v >= 1 - LIMIAR ? ESCOLHE_CONCEPT : v <= LIMIAR ? ESCOLHE_URBAN : MEIO);
   };
 
   const posDoPonteiro = (x: number) => {
     const r = hero.current!.getBoundingClientRect();
-    return limitar((x - r.left) / r.width, 0.02, 0.98);
+    return limitar((x - r.left) / r.width, 0, 1);
   };
 
   const aoApertar = (e: React.PointerEvent) => {
     const alvo = e.target as HTMLElement;
     const naAlca = !!alvo.closest(".divisor__alca");
     const celular = window.matchMedia("(max-width: 767px), (max-width: 1100px) and (orientation: portrait)").matches;
+    if (indo) return;
     if (alvo.closest("a, button") && !naAlca) return;
     if (celular && !naAlca) return; // no celular só a alça arrasta, para não brigar com a rolagem
     arrastando.current = true;
@@ -111,7 +137,12 @@ export default function HeroDivisor() {
     p.set(posDoPonteiro(e.clientX));
   };
   const aoMover = (e: React.PointerEvent) => {
-    if (arrastando.current) p.set(posDoPonteiro(e.clientX));
+    if (!arrastando.current) return;
+    const v = posDoPonteiro(e.clientX);
+    p.set(v);
+    // arrastou até o fim: abre a unidade sem precisar soltar
+    if (v >= 1 - BORDA) entrar("concept");
+    else if (v <= BORDA) entrar("urban");
   };
   const aoLargar = () => {
     if (!arrastando.current) return;
@@ -146,7 +177,7 @@ export default function HeroDivisor() {
   return (
     <motion.section
       ref={hero}
-      className="hero"
+      className={indo ? "hero hero--indo" : "hero"}
       aria-label="Escolha a sua D'Mens: Concept ou Urban"
       onPointerDown={aoApertar}
       onPointerMove={aoMover}
@@ -256,6 +287,15 @@ export default function HeroDivisor() {
           Urban
         </button>
       </nav>
+      {indo && !passagemNativa && (
+        <motion.div
+          className={`passagem passagem--${indo}`}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: reduzir ? 0 : 0.38, duration: reduzir ? 0 : 0.34, ease: "easeOut" }}
+          aria-hidden
+        />
+      )}
     </motion.section>
   );
 }

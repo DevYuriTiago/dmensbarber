@@ -18,9 +18,17 @@ const enderecosLimpos = (): Plugin => {
   };
 };
 
+// Concept e Urban: o primeiro quadro espera o script da página, para a passagem do hero achar a cadeira
+const segurarPrimeiroQuadro = (): Plugin => ({
+  name: 'segurar-primeiro-quadro',
+  apply: 'build',
+  transformIndexHtml: (html, ctx) =>
+    /(concept|urban)\.html$/.test(ctx.filename) ? html.replace('<script type="module" crossorigin', '<script type="module" crossorigin blocking="render"') : html,
+});
+
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), enderecosLimpos()],
+  plugins: [react(), enderecosLimpos(), segurarPrimeiroQuadro()],
   // docs/ e ia/ guardam materiais e downloads em andamento; observar essas pastas derrubava o servidor
   server: { watch: { ignored: ['**/docs/**', '**/ia/**'] } },
   build: {

@@ -10,7 +10,7 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
-import { BarraPole, SAIDA, useRolagemSuave } from "./movimento";
+import { BarraPole, SAIDA, useRolagemSuave, CHEGADA, atraso } from "./movimento";
 
 const AGENDA = "https://cashbarber.com.br/dmens";
 const WHATSAPP = "https://wa.me/5581987979894";
@@ -134,29 +134,29 @@ function Abertura() {
     <section ref={ref} className="u-abertura">
       <span className="u-abertura__faixas" aria-hidden />
       <motion.div className="u-abertura__texto" style={{ y: yTexto }}>
-        <motion.p className="u-sobre" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2, duration: 0.8 }}>
+        <motion.p className="u-sobre" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: atraso(0.2), duration: 0.8 }}>
           Olinda · desde 2016 · 550+ assinantes
         </motion.p>
         <h1 className="u-titulo u-titulo--gigante">
-          <motion.span className="u-linha" initial={{ y: "105%" }} animate={{ y: "0%" }} transition={{ duration: 0.9, ease: SAIDA, delay: 0.1 }}>
+          <motion.span className="u-linha" initial={{ y: "105%" }} animate={{ y: "0%" }} transition={{ duration: 0.9, ease: SAIDA, delay: atraso(0.1) }}>
             Você
           </motion.span>
-          <motion.span className="u-linha" initial={{ y: "105%" }} animate={{ y: "0%" }} transition={{ duration: 0.9, ease: SAIDA, delay: 0.2 }}>
+          <motion.span className="u-linha" initial={{ y: "105%" }} animate={{ y: "0%" }} transition={{ duration: 0.9, ease: SAIDA, delay: atraso(0.2) }}>
             impecável,
           </motion.span>
           <motion.span
             className="u-carimbo"
             initial={reduzir ? false : { scale: 2.4, rotate: -14, opacity: 0 }}
             animate={{ scale: 1, rotate: -4, opacity: 1 }}
-            transition={{ type: "spring", stiffness: 420, damping: 16, delay: 0.75 }}
+            transition={{ type: "spring", stiffness: 420, damping: 16, delay: atraso(0.75) }}
           >
             sempre.
           </motion.span>
         </h1>
-        <motion.p className="u-lead" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1, duration: 0.8, ease: SAIDA }}>
+        <motion.p className="u-lead" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: atraso(1), duration: 0.8, ease: SAIDA }}>
           Barbearia por assinatura: corte e barba quantas vezes quiser, por um valor fixo no mês.
         </motion.p>
-        <motion.div className="u-acoes" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.15, duration: 0.8, ease: SAIDA }}>
+        <motion.div className="u-acoes" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: atraso(1.15), duration: 0.8, ease: SAIDA }}>
           <a className="u-botao" href="#club">
             Conhecer o Club <span aria-hidden>→</span>
           </a>
@@ -166,13 +166,13 @@ function Abertura() {
         </motion.div>
       </motion.div>
       <div className="u-abertura__palco" aria-hidden>
-        <motion.img src={foto("pole-urban")} alt="" className="u-abertura__pole" initial={{ opacity: 0, y: -30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 1, ease: SAIDA }} />
+        <motion.img src={foto("pole-urban")} alt="" className="u-abertura__pole" initial={{ opacity: 0, y: -30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: atraso(0.5), duration: 1, ease: SAIDA }} />
         <motion.img
           src={foto("cadeira-urban")}
           alt=""
           className="u-abertura__cadeira"
           style={{ rotateY: giro, y: yCadeira, opacity: opCadeira, transformPerspective: 1200 }}
-          initial={{ x: 80 }}
+          initial={CHEGADA ? false : { x: 80 }}
           animate={{ x: 0 }}
           transition={{ duration: 1.2, ease: SAIDA }}
         />

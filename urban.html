@@ -23,6 +23,21 @@
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BarberShop","name":"D'Mens Barbearia, Jardim Fragoso","url":"https://dmensbarbearia.netlify.app/urban","telephone":"+55 81 98797-9894","address":{"@type":"PostalAddress","streetAddress":"Av. da Integração, 93","addressLocality":"Olinda","addressRegion":"PE","addressCountry":"BR"},"openingHours":["Mo-Fr 09:00-20:00","Sa 08:00-19:00"],"sameAs":["https://www.instagram.com/dmensbarbearia/"]},{"@type":"BarberShop","name":"D'Mens Barbearia, Jardim Atlântico","url":"https://dmensbarbearia.netlify.app/urban","telephone":"+55 81 98797-9894","address":{"@type":"PostalAddress","streetAddress":"Av. Fagundes Varela, 365","addressLocality":"Olinda","addressRegion":"PE","addressCountry":"BR"},"openingHours":["Mo-Fr 09:00-20:00","Sa 08:00-19:00"],"sameAs":["https://www.instagram.com/dmensbarbearia/"]}]}</script>
+    <style>
+      /* troca de página suave entre hero, Concept e Urban; fica no HTML para valer já no primeiro quadro */
+      html { background: #232a84; }
+      @view-transition { navigation: auto; }
+      ::view-transition-old(root) { animation: none; }
+      ::view-transition-new(root) { animation: 0.6s cubic-bezier(0.16, 1, 0.3, 1) both entrar-pagina; }
+      @keyframes sair-pagina { to { opacity: 0; } }
+      @keyframes entrar-pagina { from { opacity: 0; transform: scale(1.02); } }
+      @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+      ::view-transition-group(cadeira) { animation-duration: 1s; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
+      ::view-transition-old(cadeira), ::view-transition-new(cadeira) { animation-duration: 0.3s; }
+    </style>
+    <script>
+      try { if (sessionStorage.getItem("dmens-passagem")) { document.documentElement.classList.add("chegada"); sessionStorage.removeItem("dmens-passagem"); } } catch (e) {}
+    </script>
   </head>
   <body class="urban">
     <div id="urban"></div>

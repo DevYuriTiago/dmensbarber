@@ -182,3 +182,7 @@ export function useInclinar(forca = 8) {
   const aoSair = () => setEstilo({ rotateX: 0, rotateY: 0 });
   return { ref, estilo, aoMover, aoSair };
 }
+
+/** Veio do hero pela passagem animada: a cadeira chega primeiro, e os textos esperam ela pousar. */
+export const CHEGADA = typeof document !== "undefined" && document.documentElement.classList.contains("chegada");
+export const atraso = (d = 0) => d + (CHEGADA ? 0.85 : 0);

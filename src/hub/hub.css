@@ -62,21 +62,22 @@
 
 /* Textos laterais (desktop) */
 .lado {
-  position: absolute; top: 50%; width: min(27vw, 400px);
-  transform: translateY(-50%);
-  display: flex; flex-direction: column; gap: 18px;
+  /* centralizado pela caixa, não por transform: o framer-motion usa o transform para o deslize lateral */
+  position: absolute; top: 0; bottom: 0; width: min(27vw, 400px);
+  display: flex; flex-direction: column; justify-content: center; gap: clamp(10px, 2vh, 18px);
+  padding: 90px 0 40px;
 }
 .lado--concept { left: 6vw; color: var(--c-petroleo); }
 .lado--urban { right: 6vw; color: var(--u-bege); align-items: flex-end; text-align: right; }
 
-.lado__logo { width: 150px; height: auto; }
-.lado--urban .lado__logo { width: 230px; }
+.lado__logo { width: min(150px, 15vh); height: auto; }
+.lado--urban .lado__logo { width: min(230px, 23vh); }
 
 .sobre {
   font: 600 12px/1 var(--texto); letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.75;
 }
 .titulo {
-  margin: 0; font: 700 clamp(36px, 3.9vw, 64px)/0.95 var(--titulo); text-transform: uppercase; letter-spacing: -0.005em;
+  margin: 0; font: 700 clamp(34px, min(3.9vw, 7vh), 64px)/0.95 var(--titulo); text-transform: uppercase; letter-spacing: -0.005em;
 }
 .titulo em { font-style: normal; color: var(--c-laranja); }
 .lado--urban .titulo em { color: var(--u-laranja); }
@@ -181,3 +182,9 @@
   .lado { max-width: 30vw; }
   .apoio { max-width: 28ch; font-size: 14.5px; }
 }
+
+/* passagem para a unidade: a cor da página escolhida cobre o hero antes de abrir */
+.passagem { position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: 0; }
+.passagem--concept { background: #f2f2f2; }
+.passagem--urban { background: #232a84; }
+.hero--indo .lado, .hero--indo .divisor, .hero--indo .seletor, .hero--indo .centro, .hero--indo .logos-topo { opacity: 0 !important; transition: opacity 0.3s ease; pointer-events: none; }

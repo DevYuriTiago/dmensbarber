@@ -12,7 +12,7 @@ import {
   useTransform,
   useVelocity,
 } from "framer-motion";
-import { BarraPole, Navalha, PrecoEmPlaca, SAIDA, TituloCortado, useInclinar, useRolagemSuave } from "./movimento";
+import { BarraPole, Navalha, PrecoEmPlaca, SAIDA, atraso, TituloCortado, useInclinar, useRolagemSuave } from "./movimento";
 
 const AGENDA = "https://app.colmeiabarber.com/p/dmens-concept-barbearia";
 const WHATSAPP = "https://wa.me/5581998721722";
@@ -150,7 +150,7 @@ function Abertura() {
             style={{ x: xCima }}
             initial={{ clipPath: "inset(0 100% 0 0)" }}
             animate={{ clipPath: "inset(0 0% 0 0)" }}
-            transition={{ duration: 1.3, ease: SAIDA, delay: 0.15 }}
+            transition={{ duration: 1.3, ease: SAIDA, delay: atraso(0.15) }}
           >
             A experiência
           </motion.span>
@@ -159,7 +159,7 @@ function Abertura() {
             style={{ x: xBaixo }}
             initial={{ clipPath: "inset(0 0 0 100%)" }}
             animate={{ clipPath: "inset(0 0 0 0%)" }}
-            transition={{ duration: 1.3, ease: SAIDA, delay: 0.3 }}
+            transition={{ duration: 1.3, ease: SAIDA, delay: atraso(0.3) }}
           >
             elevada
           </motion.span>
