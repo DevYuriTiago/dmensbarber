@@ -1,0 +1,183 @@
+/* Protótipo do hero que divide a D'Mens entre Concept e Urban. */
+.hero {
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  user-select: none;
+  touch-action: pan-y;
+  cursor: ew-resize;
+}
+
+.camada { position: absolute; inset: 0; }
+
+/* Urban: azul royal com luz de estúdio e grão */
+.camada--urban {
+  background:
+    radial-gradient(60% 55% at 50% 42%, rgba(255, 255, 255, 0.16), transparent 70%),
+    radial-gradient(120% 90% at 50% 110%, var(--u-azul-escuro), transparent 60%),
+    var(--u-azul);
+}
+
+/* Concept: concreto claro (o grão vem do SVG em .grao) */
+.camada--concept {
+  background:
+    radial-gradient(60% 55% at 50% 40%, #ffffff, transparent 70%),
+    radial-gradient(120% 90% at 50% 115%, var(--c-cinza-2), transparent 65%),
+    var(--c-cinza);
+  will-change: clip-path;
+}
+
+.grao {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  opacity: 0.18;
+  mix-blend-mode: multiply;
+}
+.camada--urban .grao { opacity: 0.22; mix-blend-mode: overlay; }
+
+/* Chão: sombra da cadeira */
+.sombra {
+  position: absolute; left: 50%; bottom: 5vh; width: min(40vh, 70vw); height: 4vh;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.45), transparent);
+  filter: blur(6px);
+}
+
+.cadeira {
+  position: absolute; left: 50%; bottom: 6vh;
+  height: min(78vh, 128vw); width: auto;
+  transform: translateX(-50%);
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.pole {
+  position: absolute; top: 14vh; height: 30vh; width: auto; pointer-events: none;
+  filter: drop-shadow(14px 18px 22px rgba(0, 0, 0, 0.28));
+}
+.pole--concept { left: calc(50% - min(39vh, 56vw)); }
+.pole--urban { left: calc(50% + min(39vh, 56vw) - 30vh * 0.326); }
+
+/* Textos laterais (desktop) */
+.lado {
+  position: absolute; top: 50%; width: min(27vw, 400px);
+  transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 18px;
+}
+.lado--concept { left: 6vw; color: var(--c-petroleo); }
+.lado--urban { right: 6vw; color: var(--u-bege); align-items: flex-end; text-align: right; }
+
+.lado__logo { width: 150px; height: auto; }
+.lado--urban .lado__logo { width: 230px; }
+
+.sobre {
+  font: 600 12px/1 var(--texto); letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.75;
+}
+.titulo {
+  margin: 0; font: 700 clamp(36px, 3.9vw, 64px)/0.95 var(--titulo); text-transform: uppercase; letter-spacing: -0.005em;
+}
+.titulo em { font-style: normal; color: var(--c-laranja); }
+.lado--urban .titulo em { color: var(--u-laranja); }
+.apoio { margin: 0; font: 400 16px/1.55 var(--texto); max-width: 34ch; }
+.lado--concept .apoio { color: var(--c-grafite); }
+
+.botao {
+  display: inline-flex; align-items: center; gap: 10px; align-self: flex-start;
+  padding: 15px 26px; border-radius: 999px; border: 0; cursor: pointer;
+  font: 600 15px/1 var(--texto); text-decoration: none; color: #fff;
+  background: var(--c-laranja);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.lado--urban .botao { align-self: flex-end; background: var(--u-laranja); }
+.botao:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22); }
+.botao:focus-visible, .divisor__alca:focus-visible, .seletor button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* Divisória */
+.divisor { position: absolute; top: 0; bottom: 0; width: 0; z-index: 5; }
+.divisor__linha {
+  position: absolute; top: 0; bottom: 0; left: -1px; width: 2px;
+  background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.95) 12%, rgba(255, 255, 255, 0.95) 88%, transparent);
+  box-shadow: 0 0 18px rgba(0, 0, 0, 0.25);
+}
+.divisor__alca {
+  position: absolute; top: 50%; left: 0; width: 64px; height: 64px; margin: -32px 0 0 -32px;
+  border-radius: 50%; border: 3px solid #fff; padding: 0; cursor: grab; touch-action: none;
+  background: #fff; overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  display: grid; place-items: center;
+}
+.divisor__alca:active { cursor: grabbing; }
+/* faixas do barber pole girando dentro da alça */
+.divisor__faixas {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: repeating-linear-gradient(-45deg, var(--u-laranja) 0 9px, #fff 9px 18px, var(--u-azul) 18px 27px, #fff 27px 36px);
+  background-size: 51px 51px;
+  animation: faixas 2.4s linear infinite;
+  opacity: 0.9;
+}
+@keyframes faixas { to { background-position: 0 51px; } }
+.divisor__setas {
+  position: relative; display: flex; gap: 8px; padding: 6px 8px; border-radius: 999px;
+  background: rgba(23, 31, 91, 0.92); color: #fff; font: 700 14px/1 var(--texto);
+}
+.divisor__dica {
+  position: absolute; top: calc(50% + 46px); left: 0; transform: translateX(-50%);
+  white-space: nowrap; padding: 8px 14px; border-radius: 999px;
+  font: 600 12px/1 var(--texto); letter-spacing: 0.06em; color: #fff; background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+}
+
+/* Seletor no topo: alternativa ao arraste */
+.seletor {
+  position: absolute; top: 20px; left: 50%; transform: translateX(-50%); z-index: 6;
+  display: flex; padding: 4px; border-radius: 999px; gap: 2px;
+  background: rgba(20, 20, 30, 0.38); backdrop-filter: blur(10px);
+}
+.seletor button {
+  border: 0; cursor: pointer; padding: 10px 18px; border-radius: 999px;
+  font: 600 13px/1 var(--texto); letter-spacing: 0.04em; color: rgba(255, 255, 255, 0.8); background: transparent;
+  transition: background 0.3s, color 0.3s;
+}
+.seletor button[aria-pressed="true"] { background: #fff; color: var(--u-azul-escuro); }
+
+/* Texto central do celular: troca conforme o lado que domina */
+.centro {
+  position: absolute; left: 0; right: 0; bottom: 4vh; z-index: 4; pointer-events: none;
+  display: none; text-align: center; padding: 0 22px;
+}
+.centro__bloco { position: absolute; left: 22px; right: 22px; bottom: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.centro__bloco .botao { align-self: center; pointer-events: auto; }
+.centro .titulo { font-size: clamp(34px, 10vw, 46px); }
+.logos-topo { display: none; }
+
+@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
+  .hero { cursor: default; }
+  .lado { display: none; }
+  .centro { display: block; height: 44vh; }
+  .cadeira { bottom: 30vh; height: min(46vh, 108vw); }
+  .sombra { bottom: 29vh; }
+  .pole { top: auto; bottom: 36vh; height: 20vh; }
+  .pole--concept { left: 3vw; }
+  .pole--urban { left: auto; right: 3vw; }
+  .logos-topo { display: block; position: absolute; top: 76px; left: 0; right: 0; height: 70px; }
+  .logos-topo img { position: absolute; left: 50%; top: 0; transform: translateX(-50%); height: 70px; width: auto; }
+  .divisor__alca { top: 70%; }
+  .divisor__dica { top: calc(70% + 42px); }
+  .centro { height: 22vh; }
+  .centro__neutro { padding: 14px 20px; border-radius: 18px; background: rgba(23, 31, 91, 0.55); backdrop-filter: blur(8px); left: 40px; right: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .divisor__faixas { animation: none; }
+}
+
+/* tablet deitado e notebook pequeno: cadeira menor e texto sem encostar nela */
+@media (min-width: 768px) and (max-width: 1199px) and (orientation: landscape) {
+  .cadeira { height: min(64vh, 128vw); }
+  .pole { height: 24vh; }
+  .lado { max-width: 30vw; }
+  .apoio { max-width: 28ch; font-size: 14.5px; }
+}

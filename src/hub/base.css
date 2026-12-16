@@ -1,0 +1,20 @@
+/* Base comum às páginas novas da D'Mens: cores dos manuais da AN23 (docs/MARCA.md) e fontes. */
+:root {
+  --u-azul: #232a84;
+  --u-azul-escuro: #171f5b;
+  --u-laranja: #ed561f;
+  --u-bege: #ede8e1;
+  --c-cinza: #f2f2f2;
+  --c-cinza-2: #d6d6d6;
+  --c-grafite: #353a3d;
+  --c-laranja: #d35720;
+  --c-petroleo: #174156;
+  --c-petroleo-2: #375569;
+  --titulo: "Oswald Variable", "Arial Narrow", sans-serif;
+  --texto: "Inter Variable", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--u-azul-escuro); }
+body { font-family: var(--texto); -webkit-font-smoothing: antialiased; }
+
